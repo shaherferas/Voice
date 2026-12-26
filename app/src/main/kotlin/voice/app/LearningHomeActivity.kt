@@ -51,7 +51,7 @@ class LearningHomeActivity : Activity() {
     private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
     private fun rounded(color:Int,r:Int=18)=GradientDrawable().apply{setColor(color);cornerRadius=dp(r).toFloat()}
     private fun text(value:String,size:Int=16,bold:Boolean=false,color:Int=palette)=TextView(this).apply{
-        text=value;textSize=size;setTextColor(color);if(bold)setTypeface(null,Typeface.BOLD);setPadding(0,dp(4),0,dp(4))
+        text=value;textSize=size.toFloat();setTextColor(color);if(bold)setTypeface(null,Typeface.BOLD);setPadding(0,dp(4),0,dp(4))
     }
     private fun button(label:String, action:()->Unit)=Button(this).apply{
         text=label;isAllCaps=false;setTextColor(Color.WHITE);background=rounded(Color.rgb(38,99,112),12)
@@ -79,7 +79,7 @@ class LearningHomeActivity : Activity() {
         root.addView(text("IntellectualHub",28,true));root.addView(text("Your personal learning space",14,false,muted))
         val tabs=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
         for(name in listOf("Today","Courses","Review","Skills","Connect"))tabs.addView(TextView(this).apply{
-            text=name;textSize=12;gravity=android.view.Gravity.CENTER;setPadding(dp(2),dp(14),dp(2),dp(14));setTextColor(if(page==name)Color.WHITE else palette)
+            text=name;textSize=12f;gravity=android.view.Gravity.CENTER;setPadding(dp(2),dp(14),dp(2),dp(14));setTextColor(if(page==name)Color.WHITE else palette)
             if(page==name)background=rounded(Color.rgb(38,99,112),10)
             layoutParams=LinearLayout.LayoutParams(0,-2,1f);setOnClickListener{page=name;render()}
         })
