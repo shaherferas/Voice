@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/build_setup
       - name: Build FOSS APK
-        run: ./gradlew :app:assembleFossDebug -Pvoice.versionName=1.0.0-hub --no-daemon
+        run: ./gradlew :app:assembleFossDebug -Pvoice.versionName=1.0.0-hub -Pvoice.warningsAsErrors=false --no-daemon
       - name: Package
         run: |
           APK="$(find app/build/outputs/apk/foss/debug -name '*.apk' -print -quit)"

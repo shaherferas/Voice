@@ -15,9 +15,19 @@ internal object LearningSync {
     @Synchronized fun start(context:Context,books:BookRepository) {
         if(app!=null)return
         app=context.applicationContext;repo=books
-        scope.launch { while(isActive){runCatching{publish(context,books)};delay(30000)} }
+        scope.launch { while(isActive){publishSafely(context,books);delay(30000)} }
     }
-    fun syncNow(){val c=app?:return;val r=repo?:return;scope.launch{runCatching{publish(c,r)}}}
+    fun syncNow(){val c=app?:return;val r=repo?:return;scope.launch{publishSafely(c,r)}}
+    private suspend fun publishSafely(c:Context,books:BookRepository) {
+        try {
+            publish(c,books)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // The vault writer records its failure status; retry on the next sync.
+            android.util.Log.w("LearningSync","Vault sync deferred")
+        }
+    }
     fun local(c:Context):JSONArray=runCatching{JSONArray(c.getSharedPreferences("intellectual_learning_v1",Context.MODE_PRIVATE).getString("records","[]"))}.getOrDefault(JSONArray())
     suspend fun audiobooks(books:BookRepository):JSONArray {
         val result=JSONArray()

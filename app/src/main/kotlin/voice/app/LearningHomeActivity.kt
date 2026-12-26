@@ -58,11 +58,16 @@ class LearningHomeActivity : Activity() {
         setPadding(dp(13),dp(10),dp(13),dp(10));setOnClickListener{action()}
         layoutParams=LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(8)}
     }
-    private fun card(title:String,subtitle:String,action:(()->Unit)?=null):LinearLayout {
+    private fun createCard(title:String,subtitle:String,action:(()->Unit)?=null):LinearLayout {
         val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(18),dp(14),dp(18),dp(14));background=rounded(Color.WHITE)
             layoutParams=LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(12)}}
         box.addView(text(title,19,true));if(subtitle.isNotBlank())box.addView(text(subtitle,14,false,muted))
-        if(action!=null)box.setOnClickListener{action()};list.addView(box);return box
+        if(action!=null)box.setOnClickListener{action()};return box
+    }
+    private fun card(title:String,subtitle:String,action:(()->Unit)?=null):LinearLayout =
+        createCard(title,subtitle,action).also { list.addView(it) }
+    private fun addCard(title:String,subtitle:String,action:(()->Unit)?=null) {
+        list.addView(createCard(title,subtitle,action))
     }
     private fun records():MutableList<JSONObject> = LearningSync.local(this).let { a -> MutableList(a.length()){a.getJSONObject(it)} }
     private fun persist(rows:List<JSONObject>){
@@ -94,9 +99,9 @@ class LearningHomeActivity : Activity() {
                 card("Audiobooks", "${library.length()} books in your library · ${library.length().let { n -> (0 until n).count{ library.getJSONObject(it).optString("status")=="finished" } }} completed").addView(button("Open audiobook player"){openLibrary()})
                 card("Reading","EPUB, PDF and your existing local books").addView(button("Open ReaderHub"){openReader()})
                 card("Learning overview","${courses.size} courses · $minutes logged study minutes").addView(button("Log a study session"){edit("study")})
-                card("Continue listening","Recent library progress")
+                addCard("Continue listening","Recent library progress")
                 for(i in 0 until minOf(library.length(),5)){
-                    val r=library.getJSONObject(i);card(r.optString("title"),"${r.optString("author")} · ${r.optInt("progress")}%"){openLibrary()}
+                    val r=library.getJSONObject(i);addCard(r.optString("title"),"${r.optString("author")} · ${r.optInt("progress")}%"){openLibrary()}
                 }
                 list.addView(button("Manage courses"){page="Courses";render()})
             }
@@ -122,7 +127,7 @@ class LearningHomeActivity : Activity() {
                 list.addView(button("Add skill"){edit("skill")})
                 list.addView(button("Log study session"){edit("study")})
                 for(r in rows.filter{it.optString("kind") in setOf("skill","study")}){
-                    card(r.optString("title"),if(r.optString("kind")=="study")"${r.optInt("minutes")} min · ${r.optString("notes")}" else "${r.optInt("progress")}% · ${r.optString("notes")}"){edit(r.optString("kind"),r)}
+                    addCard(r.optString("title"),if(r.optString("kind")=="study")"${r.optInt("minutes")} min · ${r.optString("notes")}" else "${r.optInt("progress")}% · ${r.optString("notes")}"){edit(r.optString("kind"),r)}
                 }
             }
             else->{
@@ -131,7 +136,7 @@ class LearningHomeActivity : Activity() {
                 if(vault.uri()!=null)list.addView(button("Disconnect vault"){vault.disconnect();render()})
                 list.addView(button("Export learning backup"){startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,"IntellectualHub-learning-backup.json"),9304)})
                 list.addView(button("Import learning backup"){startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE),9305)})
-                card("Privacy","Only book metadata, progress and the learning records you enter are exported. No audio files or account credentials. Generated notes use a dedicated _LifeHub folder.")
+                addCard("Privacy","Only book metadata, progress and the learning records you enter are exported. No audio files or account credentials. Generated notes use a dedicated _LifeHub folder.")
             }
         }
         setContentView(root)

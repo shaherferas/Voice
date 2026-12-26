@@ -27,8 +27,14 @@ internal class LearningVault(private val context: Context, private val source: S
         prefs.edit().putString("tree", uri.toString()).apply()
     }
     fun disconnect() {
-        uri()?.let { runCatching { resolver.releasePersistableUriPermission(it,
-            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) } }
+        uri()?.let { tree ->
+            try {
+                resolver.releasePersistableUriPermission(tree,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            } catch (_: Exception) {
+                // A provider can revoke the grant before the user disconnects.
+            }
+        }
         prefs.edit().remove("tree").remove("last_status").apply()
     }
     fun status() = if (uri()==null) "Choose the same Obsidian vault in each Hub" else
