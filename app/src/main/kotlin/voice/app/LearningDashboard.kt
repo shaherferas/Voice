@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -769,6 +770,7 @@ private fun MorePage(rows: List<HubRecord>, connected: Boolean, themeMode: Strin
 @Composable
 private fun ConnectPage(status: String, connected: Boolean, syncing: Boolean, selectVault: () -> Unit, sync: () -> Unit,
                         disconnect: () -> Unit, exportBackup: () -> Unit, importBackup: () -> Unit) {
+    val context = LocalContext.current
     PageList {
         item {
             Tile {
@@ -795,7 +797,11 @@ private fun ConnectPage(status: String, connected: Boolean, syncing: Boolean, se
         item {
             Tile {
                 Text("LifeHub integration", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("Select the same Obsidian folder in each app. Learning records and audiobook progress are written under _LifeHub/IntellectualHub, with Markdown links and a JSON summary.", style = MaterialTheme.typography.bodyMedium)
+                Text("Select the same Obsidian folder in each app. Audiobooks, courses, flashcards, skills and study sessions each have readable notes and project backlinks.", style = MaterialTheme.typography.bodyMedium)
+                Button(onClick = {
+                    runCatching { context.startActivity(android.content.Intent().setClassName("com.shaherferas.lifehub", "com.shaherferas.lifehub.MainActivity").putExtra("lifehub_learning_open", true)) }
+                        .onFailure { android.widget.Toast.makeText(context, "Install LifeHub first", android.widget.Toast.LENGTH_SHORT).show() }
+                }, modifier = Modifier.fillMaxWidth()) { Text("Open LifeHub learning & projects") }
             }
         }
         item {

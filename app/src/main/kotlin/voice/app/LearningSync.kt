@@ -31,7 +31,7 @@ internal object LearningSync {
     fun local(c:Context):JSONArray=runCatching{JSONArray(c.getSharedPreferences("intellectual_learning_v1",Context.MODE_PRIVATE).getString("records","[]"))}.getOrDefault(JSONArray())
     suspend fun audiobooks(books:BookRepository):JSONArray {
         val result=JSONArray()
-        books.all().filter{it.content.isActive}.sortedByDescending{it.content.lastPlayedAt}.forEach { b ->
+        books.all().filter{it.content.isActive&&!it.custom.hidden}.sortedByDescending{it.content.lastPlayedAt}.forEach { b ->
             val duration=b.duration
             val percent=if(b.content.status.name=="FINISHED")100 else if(duration>0)(100.0*b.position/duration).toInt().coerceIn(0,100) else 0
             result.put(JSONObject().put("id",LearningVault.digest(b.id.value).take(32)).put("kind","audiobook").put("title",b.name.take(200))
@@ -47,8 +47,8 @@ internal object LearningSync {
         try {
             val a=audiobooks(books);val l=local(c)
             val items=(0 until a.length()).map{a.getJSONObject(it)}+(0 until l.length()).map{l.getJSONObject(it)}
-            val sorted=items.sortedByDescending{it.optString("updatedAt")}
-            val rows=JSONArray(sorted.take(250));val signature=LearningVault.digest(rows.toString()+"|"+items.size+"|"+v.uri())
+            val sorted=items.sortedWith(compareBy<JSONObject>{it.optString("kind")=="audiobook"}.thenByDescending{it.optString("updatedAt")})
+            val rows=JSONArray(sorted.take(2000));val signature=LearningVault.digest(rows.toString()+"|"+items.size+"|"+v.uri()+"|"+v.projectSignature())
             if(force||signature!=lastSignature){v.publish(rows,items.size);lastSignature=signature}
         }finally{mutex.unlock()}
     }
