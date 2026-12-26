@@ -11,12 +11,14 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import voice.app.BuildConfig
 import voice.app.MainActivity
+import voice.app.LearningHomeActivity
 import voice.core.audiobookshelf.ServerAccount
 import voice.core.audiobookshelf.ServerLibrary
 import voice.core.data.BookId
 import voice.core.data.folders.AudiobookFolders
 import voice.core.data.isRemote
 import voice.core.data.store.CurrentBookStore
+import voice.core.data.repo.BookRepository
 import voice.core.freebooks.FreeBookLibrary
 import voice.core.playback.PlayerController
 import voice.features.onboarding.OnboardingCompletedStore
@@ -33,6 +35,7 @@ class StartDestinationProvider(
   private val serverLibrary: ServerLibrary,
   private val scope: CoroutineScope,
   private val json: Json,
+  private val bookRepository: BookRepository,
 ) {
 
   operator fun invoke(intent: Intent): List<Destination.Compose> {
@@ -43,6 +46,14 @@ class StartDestinationProvider(
     val showOnboarding = runBlocking { showOnboarding() }
     if (showOnboarding) {
       return listOf(Destination.OnboardingWelcome)
+    }
+
+    val requestedId = intent.getStringExtra(LearningHomeActivity.HUB_BOOK_ID_EXTRA)
+    if (!requestedId.isNullOrBlank() && requestedId.length <= 2048) {
+      val book = runBlocking { bookRepository.get(BookId(requestedId)) }
+      if (book != null && book.content.isActive && !book.custom.hidden) {
+        return listOf(Destination.BookOverview, Destination.Playback(book.id))
+      }
     }
 
     val goToBook = intent.getBooleanExtra(MainActivity.Companion.NI_GO_TO_BOOK, false)

@@ -62,6 +62,7 @@ class StartDestinationProviderTest {
       serverLibrary = serverLibrary,
       scope = scope.backgroundScope,
       json = Json,
+      bookRepository = mockk(),
     )
 
   @Test
@@ -110,5 +111,6 @@ class StartDestinationProviderTest {
       serverLibrary = serverLibrary,
       scope = scope.backgroundScope,
       json = Json,
+      bookRepository = mockk(),
     )
 }
